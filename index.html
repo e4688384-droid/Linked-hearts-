@@ -1,14 +1,188 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Linked Hearts</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked Hearts</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#fff1f5;color:#382333}main{max-width:420px;margin:auto;padding:32px 20px;text-align:center}.logo{font-size:64px}h1{color:#c2185b;margin:12px 0}p{line-height:1.5}button{display:block;width:100%;padding:16px;margin:12px 0;border:0;border-radius:16px;background:#c2185b;color:white;font-size:18px;cursor:pointer}.panel{background:white;border-radius:20px;padding:20px;margin-top:20px}input{width:100%;padding:12px;border:1px solid #aaa;border-radius:10px;font-size:16px}#messages{text-align:left;overflow-wrap:anywhere}
-</style></head><body><main><div class="logo">💞</div><h1>Linked Hearts</h1><p>Connect Through Interests</p>
-<button onclick="show('connect')">🎲 Random Connect</button><button onclick="show('chat')">💬 Text Chat</button><button onclick="show('profile')">👤 My Profile</button>
-<section class="panel" id="connect" hidden><h2 id="person">Demo Profile 1</h2><p>Interest: Music</p><button onclick="nextProfile()">Next Profile</button></section>
-<section class="panel" id="chat" hidden><h2>Demo Chat</h2><div id="messages"></div><input id="msg" placeholder="Write a message"><button onclick="sendMsg()">Send</button></section>
-<section class="panel" id="profile" hidden><h2>My Demo Profile</h2><p>Name: Demo User</p><p>Interest: Music</p></section></main>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #fff1f5;
+  color: #382333;
+  font-family: Arial, sans-serif;
+}
+main {
+  max-width: 440px;
+  margin: auto;
+  padding: 24px 18px;
+  text-align: center;
+}
+.logo { font-size: 64px; }
+h1 { color: #cf0059; margin: 10px 0; }
+h2 { margin-top: 0; }
+button {
+  width: 100%;
+  padding: 15px;
+  margin: 5px 0;
+  border: 0;
+  border-radius: 16px;
+  background: #cf0059;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+button.secondary {
+  background: #f5dce6;
+  color: #78213e;
+}
+.panel {
+  background: white;
+  border-radius: 20px;
+  padding: 22px 16px;
+  margin-top: 18px;
+}
+[hidden] { display: none !important; }
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 6px 0;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.avatar { font-size: 60px; }
+#messages {
+  text-align: left;
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.msg {
+  background: #fff1f5;
+  border-radius: 12px;
+  padding: 10px;
+  margin: 8px 0;
+}
+#status, #saved {
+  font-size: 14px;
+  color: #78213e;
+}
+small { color: #67535d; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo">💞</div>
+  <h1>Linked Hearts</h1>
+  <p>Connect Through Interests</p>
+
+  <button onclick="show('connect')">🎲 Random Connect</button>
+  <button onclick="show('chat')">💬 Text Chat</button>
+  <button onclick="show('profile')">👤 My Profile</button>
+
+  <section id="connect" class="panel" hidden>
+    <div class="avatar" id="avatar">🌻</div>
+    <h2 id="person"></h2>
+    <p id="interest"></p>
+    <button onclick="nextProfile('Liked')">♥ Like</button>
+    <button class="secondary" onclick="nextProfile('Passed')">✕ Pass</button>
+    <p id="status"></p>
+    <small>Sample profiles only</small>
+  </section>
+
+  <section id="chat" class="panel" hidden>
+    <h2>Demo Chat</h2>
+    <small>Messages stay in this browser.</small>
+    <div id="messages" aria-live="polite"></div>
+    <form id="chatForm">
+      <input id="msg" placeholder="Write a message"
+        maxlength="500" required>
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <section id="profile" class="panel" hidden>
+    <h2>My Profile</h2>
+    <form id="profileForm">
+      <input id="nickname" placeholder="Nickname"
+        maxlength="30" required>
+      <input id="hobby" placeholder="Interest (e.g. Music)"
+        maxlength="60" required>
+      <button type="submit">Save Profile</button>
+    </form>
+    <p id="saved" aria-live="polite"></p>
+    <small>Saved on this browser only.</small>
+  </section>
+</main>
 <script>
-function show(id){['connect','chat','profile'].forEach(s=>document.getElementById(s).hidden=s!==id)}
-let n=1;function nextProfile(){n=n%3+1;document.getElementById('person').textContent='Demo Profile '+n}
-function sendMsg(){const input=document.getElementById('msg');if(!input.value.trim())return;const p=document.createElement('p');p.textContent='You: '+input.value;document.getElementById('messages').appendChild(p);input.value=''}
-</script></body></html>
+const $ = id => document.getElementById(id);
+
+function show(id) {
+  ['connect', 'chat', 'profile'].forEach(s => {
+    $(s).hidden = s !== id;
+  });
+}
+
+const profiles = [
+  ['🌻', 'Demo Profile 1', 'Music & Travel'],
+  ['🌙', 'Demo Profile 2', 'Books & Art'],
+  ['🌸', 'Demo Profile 3', 'Movies & Photography']
+];
+let current = 0;
+
+function renderProfile() {
+  const p = profiles[current];
+  $('avatar').textContent = p[0];
+  $('person').textContent = p[1];
+  $('interest').textContent = p[2];
+}
+
+function nextProfile(action) {
+  current = (current + 1) % profiles.length;
+  renderProfile();
+  $('status').textContent = action + ' — next demo profile';
+}
+renderProfile();
+
+$('profileForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('nickname').value.trim();
+  const interest = $('hobby').value.trim();
+  if (!name || !interest) {
+    $('saved').textContent = 'Fill in both fields.';
+    return;
+  }
+  try {
+    localStorage.setItem('lh_profile', JSON.stringify({
+      name, interest
+    }));
+    $('saved').textContent = 'Profile saved!';
+  } catch {
+    $('saved').textContent = 'Could not save in this browser.';
+  }
+});
+
+try {
+  const p = JSON.parse(localStorage.getItem('lh_profile'));
+  if (p) {
+    $('nickname').value = p.name || '';
+    $('hobby').value = p.interest || '';
+    $('saved').textContent = 'Saved profile loaded.';
+  }
+} catch {}
+
+$('chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const message = $('msg').value.trim();
+  if (!message) return;
+  const item = document.createElement('p');
+  item.className = 'msg';
+  item.textContent = 'You: ' + message;
+  $('messages').appendChild(item);
+  $('msg').value = '';
+  $('messages').scrollTop = $('messages').scrollHeight;
+});
+</script>
+</body>
+</html>
