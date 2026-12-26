@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Linked Hearts</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#fff1f5;color:#382333}main{max-width:420px;margin:auto;padding:32px 20px;text-align:center}.logo{font-size:64px}h1{color:#c2185b;margin:12px 0}p{line-height:1.5}button{display:block;width:100%;padding:16px;margin:12px 0;border:0;border-radius:16px;background:#c2185b;color:white;font-size:18px;cursor:pointer}.panel{background:white;border-radius:20px;padding:20px;margin-top:20px}input{width:100%;padding:12px;border:1px solid #aaa;border-radius:10px;font-size:16px}#messages{text-align:left;overflow-wrap:anywhere}
+</style></head><body><main><div class="logo">💞</div><h1>Linked Hearts</h1><p>Connect Through Interests</p>
+<button onclick="show('connect')">🎲 Random Connect</button><button onclick="show('chat')">💬 Text Chat</button><button onclick="show('profile')">👤 My Profile</button>
+<section class="panel" id="connect" hidden><h2 id="person">Demo Profile 1</h2><p>Interest: Music</p><button onclick="nextProfile()">Next Profile</button></section>
+<section class="panel" id="chat" hidden><h2>Demo Chat</h2><div id="messages"></div><input id="msg" placeholder="Write a message"><button onclick="sendMsg()">Send</button></section>
+<section class="panel" id="profile" hidden><h2>My Demo Profile</h2><p>Name: Demo User</p><p>Interest: Music</p></section></main>
+<script>
+function show(id){['connect','chat','profile'].forEach(s=>document.getElementById(s).hidden=s!==id)}
+let n=1;function nextProfile(){n=n%3+1;document.getElementById('person').textContent='Demo Profile '+n}
+function sendMsg(){const input=document.getElementById('msg');if(!input.value.trim())return;const p=document.createElement('p');p.textContent='You: '+input.value;document.getElementById('messages').appendChild(p);input.value=''}
+</script></body></html>
